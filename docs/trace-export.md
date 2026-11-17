@@ -22,10 +22,16 @@ artemis trace export latest --db /path/to/data_engine.db
 | `steps[].outcome` | The dispatch status and any execution incident. |
 | `steps[].screenshot_before` / `screenshot_after` | Image names under `session.images_dir`. The "after" frame is the next step's "before" frame. |
 | `final` | The status and explanation the agent reported, if it reported one. |
+| `artifacts` | What the run wrote beside the database: `notes` (the agent's `*.md` notes by name) and `checks` (the Pro run's verdict ledger and `run_outcome`). Empty when the run folder is missing. |
 | `session` | Goal, status, platform, device, duration and LLM usage (calls, prompt and completion tokens). |
 
 The agent's own prose report is free text and varies from run to run; this export is read
 from what was actually dispatched and observed.
+
+Where the files are: the data engine keeps a run's notes, check ledger and `run_outcome.json` under
+`traces/<session id>/`. A CLI run also creates a separate `<name>_PASS_<time>` folder, but that one only holds the
+recording, so notes look missing there. (MCP runs use a single `traces/<trace id>/` folder.) The export reads
+the right place for you.
 
 Limits to know:
 

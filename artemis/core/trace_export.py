@@ -228,6 +228,44 @@ def _usage(con: sqlite3.Connection, session_id: str) -> dict[str, int]:
     return {"llm_calls": calls, "prompt_tokens": prompt, "completion_tokens": completion}
 
 
+_MAX_NOTE_CHARS = 20_000
+
+
+def load_artifacts(run_dir: Path | None) -> dict[str, Any]:
+    """What the run wrote beside the database: agent notes, check ledger and outcome.
+
+    The data engine keeps these under ``<traces>/<session id>/``. CLI runs also create a separate
+    ``<name>_PASS_<time>`` folder, but that one only holds the recording, which is why notes look
+    missing there.
+    """
+    empty: dict[str, Any] = {"run_dir": None, "notes": {}, "checks": {"outcome": None, "items": []}}
+    if run_dir is None or not run_dir.is_dir():
+        return empty
+    notes: dict[str, str] = {}
+    notes_dir = run_dir / "notes"
+    if notes_dir.is_dir():
+        for path in sorted(notes_dir.glob("*.md")):
+            try:
+                notes[path.stem] = path.read_text(encoding="utf-8")[:_MAX_NOTE_CHARS]
+            except OSError:
+                continue
+    items: list[dict[str, Any]] = []
+    ledger = run_dir / "check_ledger.jsonl"
+    if ledger.is_file():
+        for line in ledger.read_text(encoding="utf-8").splitlines():
+            record = _loads(line)
+            if isinstance(record, dict):
+                items.append(
+                    {
+                        key: record.get(key)
+                        for key in ("checkpoint_id", "attempt_id", "kind", "when", "item_text", "status", "evidence")
+                    }
+                )
+    outcome_file = run_dir / "run_outcome.json"
+    outcome = _loads(outcome_file.read_text(encoding="utf-8")) if outcome_file.is_file() else None
+    return {"run_dir": str(run_dir), "notes": notes, "checks": {"outcome": outcome, "items": items}}
+
+
 def _iso(ts: float | None) -> str | None:
     if ts is None:
         return None
@@ -252,9 +290,17 @@ def session_meta(con: sqlite3.Connection, session: sqlite3.Row, images_dir: Path
 
 
 def export_session(
-    con: sqlite3.Connection, session: str, *, images_dir: Path | None = None
+    con: sqlite3.Connection,
+    session: str,
+    *,
+    images_dir: Path | None = None,
+    traces_dir: Path | None = None,
 ) -> dict[str, Any]:
-    """The full ``artemis.trace-export/1`` document for one session."""
+    """The full ``artemis.trace-export/1`` document for one session.
+
+    ``traces_dir`` is the folder holding the database; with it the export also carries the run's
+    notes and check results (``artifacts``).
+    """
     row = resolve_session(con, session)
     meta = session_meta(con, row, images_dir)
     step_rows = con.execute(
@@ -302,5 +348,6 @@ def export_session(
         "session": meta,
         "steps": steps,
         "final": final,
+        "artifacts": load_artifacts(traces_dir / row["session_id"] if traces_dir else None),
         "path": [sig for s in steps for a in s["actions"] if (sig := action_signature(a))],
     }

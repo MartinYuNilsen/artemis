@@ -145,7 +145,9 @@ def export_trace(
 
     con, path = _open_trace_db(db)
     try:
-        document = export_session(con, session, images_dir=path.parent / "images")
+        document = export_session(
+            con, session, images_dir=path.parent / "images", traces_dir=path.parent
+        )
     except TraceExportError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
         raise typer.Exit(1) from exc

@@ -29,6 +29,7 @@ from artemis.core.trace_export import (
     action_signature,
     confirm_texts,
     export_session,
+    load_artifacts,
     normalize_action,
     open_readonly,
     resolve_session,
@@ -332,3 +333,56 @@ def test_cli_exports_json_and_reports_consistency(store, tmp_path):
 
     missing = runner.invoke(trace_app, ["export", "nope", "--db", db])
     assert missing.exit_code == 1
+
+
+# --- notes and check results ---------------------------------------------------------------------
+
+
+def write_run_dir(base, sid):
+    run = base / sid
+    (run / "notes").mkdir(parents=True)
+    (run / "notes" / "movie_cast_report.md").write_text("Movie: X. Cast: A, B", encoding="utf-8")
+    (run / "notes" / "ignored.txt").write_text("not a note", encoding="utf-8")
+    ledger = [
+        {"checkpoint_id": "final", "attempt_id": "final#1", "kind": "verify", "when": "at_end",
+         "item_text": "names read on screen", "status": "passed", "evidence": "seen", "ts": "1"},
+        {"checkpoint_id": "final", "attempt_id": "final#1", "kind": "assert", "when": "at_end",
+         "item_text": "no playback", "status": "inconclusive", "evidence": "no verdict produced"},
+    ]
+    (run / "check_ledger.jsonl").write_text("\n".join(json.dumps(r) for r in ledger) + "\n", encoding="utf-8")
+    (run / "run_outcome.json").write_text(
+        json.dumps({"task_status": "completed", "tests": {"passed": 1, "inconclusive": 1}}), encoding="utf-8"
+    )
+    return run
+
+
+def test_artifacts_carry_the_notes_and_the_check_results(tmp_path):
+    run = write_run_dir(tmp_path, "sess0001")
+
+    artifacts = load_artifacts(run)
+
+    assert artifacts["run_dir"] == str(run)
+    assert artifacts["notes"] == {"movie_cast_report": "Movie: X. Cast: A, B"}  # only *.md notes
+    assert artifacts["checks"]["outcome"]["tests"] == {"passed": 1, "inconclusive": 1}
+    assert [(i["status"], i["item_text"]) for i in artifacts["checks"]["items"]] == [
+        ("passed", "names read on screen"),
+        ("inconclusive", "no playback"),
+    ]
+    assert "ts" not in artifacts["checks"]["items"][0]
+
+
+def test_a_missing_run_folder_gives_empty_artifacts(tmp_path):
+    empty = {"run_dir": None, "notes": {}, "checks": {"outcome": None, "items": []}}
+    assert load_artifacts(None) == empty
+    assert load_artifacts(tmp_path / "nope") == empty
+
+
+def test_export_attaches_artifacts_found_beside_the_database(store, tmp_path):
+    pro_run(store, "sess0001")
+    write_run_dir(tmp_path, "sess0001")
+    con = store.commit()
+
+    doc = export_session(con, "sess0001", traces_dir=tmp_path)
+
+    assert doc["artifacts"]["notes"]["movie_cast_report"].startswith("Movie: X")
+    assert export_session(con, "sess0001")["artifacts"]["notes"] == {}  # no folder given: nothing attached

@@ -102,7 +102,7 @@ _TVOS_REMOTE_KEYS = {
 # (tab pages load on focus, tiles arrive asynchronously). An agent that fires its next key at once acts on a
 # half-built screen: focus is not where it expects, so the key lands on the wrong element or is lost. After every
 # tvOS press the driver therefore waits until the focused element and the on-screen labels stop changing.
-TVOS_SETTLE_TIMEOUT_S = float(os.environ.get("ARTEMIS_TVOS_SETTLE_TIMEOUT", "6"))
+TVOS_SETTLE_TIMEOUT_S = float(os.environ.get("ARTEMIS_TVOS_SETTLE_TIMEOUT", "0"))  # off by default here; see the note above
 TVOS_SETTLE_INTERVAL_S = 0.4
 _LABEL = re.compile(r"label:\s*'((?:\\.|[^'])*)'")
 

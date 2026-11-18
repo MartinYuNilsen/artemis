@@ -4,7 +4,9 @@
 The UI is Norwegian. Labels below are exact.
 
 **Navigation**
-- Top tab bar, left to right: profile tab (its label is "Logg inn" when logged out), search (icon only, no text), Hjem, Sport, VM26 (logo only, no text), Film, Serier, Nyheter, Direkte TV.
+- Top tab bar, left to right: profile tab (its label is "Logg inn" when logged out), search (icon only, no text), Hjem, Sport, an event tab (currently "Håndball-EM"; earlier "VM26" as a logo with no text; it changes with the season), Film, Serier, Nyheter, Direkte TV.
+- After launch, focus is ALREADY on the Hjem tab in the tab bar. Do not press DPAD_UP first; start moving with DPAD_RIGHT. To reach Film from Hjem, press DPAD_RIGHT past Sport and the event tab, one press per observation.
+- A tab's page can show an error such as "Kan ikke koble til TV 2 Play" with a "Prøv igjen" button (the event tab often does). That is the page's own problem: keep moving along the tab bar and ignore it.
 - A tab's page loads when the tab takes focus. Do NOT press ENTER on a tab. The page renders a moment later: observe before the next key.
 - From the tab bar, DPAD_DOWN enters the page, but it does NOT land on the first tile (it lands mid-row). DPAD_LEFT/RIGHT move along the row.
 - One key per observation. Never chain ENTER straight after a navigation key; the screen may not be ready and the ENTER is lost.

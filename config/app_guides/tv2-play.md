@@ -15,6 +15,8 @@ The UI is Norwegian. Labels below are exact.
 - A fresh launch shows a blank dark-purple screen for 4-7 s before Hjem appears with focus.
 - A logged-in app first asks "Hvem ser på?" (profile chooser, with "Husk valget mitt på denne enheten"): press ENTER on the focused profile.
 - "Vil du ha de beste serietipsene?" is a marketing dialog: choose "Ikke nå". Never accept it.
+- After a login, "Visste du at du har Disney+ inkludert?" appears with two buttons: choose "Kanskje senere". Never choose "Kom i gang med Disney+". Dialogs like these can appear one after another; decline each, then continue.
+- Rule for any dialog that offers something (activate, subscribe, get started, allow): decline or choose the "later" option, unless the task says otherwise.
 
 **Screens**
 - Title details page: "Trailer", "Logg inn" (when logged out), "Medvirkende" (cast; names contain non-breaking spaces), "Se også" (related titles). Do not press play.

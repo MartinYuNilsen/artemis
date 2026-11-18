@@ -13,14 +13,18 @@ The UI is Norwegian. Labels below are exact.
 
 **Launch and dialogs**
 - A fresh launch shows a blank dark-purple screen for 4-7 s before Hjem appears with focus.
-- A logged-in app first asks "Hvem ser på?" (profile chooser, with "Husk valget mitt på denne enheten"): press ENTER on the focused profile.
+- A logged-in app first shows the profile chooser. Its heading is "Hvem ser på?" or the family name (e.g. "Familien QA"); it always has "Husk valget mitt på denne enheten". Press ENTER on the focused profile.
 - "Vil du ha de beste serietipsene?" is a marketing dialog: choose "Ikke nå". Never accept it.
 - After a login, "Visste du at du har Disney+ inkludert?" appears with two buttons: choose "Kanskje senere". Never choose "Kom i gang med Disney+". Dialogs like these can appear one after another; decline each, then continue.
 - Rule for any dialog that offers something (activate, subscribe, get started, allow): decline or choose the "later" option, unless the task says otherwise.
 
 **Screens**
 - Title details page: "Trailer", "Logg inn" (when logged out), "Medvirkende" (cast; names contain non-breaking spaces), "Se også" (related titles). Do not press play.
-- Search: focus the search tab, press DPAD_DOWN to reach the on-screen keyboard (Norwegian layout, submit key "ferdig"), type with input_text(clear_exist=false). Results appear without ENTER.
+- Search: from Hjem press DPAD_LEFT once to the search tab (the page opens on focus), DPAD_DOWN to the on-screen keyboard (Norwegian layout, submit key "ferdig"), then input_text(clear_exist=false). Results ("Søkeresultat (N)") appear without ENTER. From the keyboard, the first DPAD_DOWN lands on a filter chip ("Serier", "Film"), the next on the first result tile.
+- To open a title you know by name, ALWAYS use Search. Do not scroll the Serier or Film rows looking for it: that takes dozens of presses and the rows change daily.
+- Title page: focus lands on the play button (e.g. "Spill av S1E1" or "Se den nå"). NEVER press it. One DPAD_DOWN reaches the list button: "Legg i min liste" (not in the list) or "Lagt til" (in the list). ENTER toggles it at once; there is no confirmation.
+- Min liste lives on the user page (the profile tab, leftmost: from Hjem press DPAD_LEFT twice; the page opens on focus). DPAD_DOWN goes first to "Bytt bruker", then "Fortsett å se", then the Min liste rows: "Mine serier og programmer" (series) and "Mine filmer" (films).
+- The Min liste rows are stale after a change: an added or removed title shows up only after the app is relaunched and the profile chosen again. Relaunch before you check the list.
 - Settings: profile tab, DPAD_DOWN, "Innstillinger" -> Konto, Om appen, Vilkår og personvern, Trenger du hjelp?, and "Logg ut" (bottom right).
 - Some labels exist twice: "Logg inn" is both the profile tab and the button on its page; "Logg ut" appears on two screens. Act on the one that has focus.
 

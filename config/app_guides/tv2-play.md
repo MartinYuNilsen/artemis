@@ -21,6 +21,7 @@ The UI is Norwegian. Labels below are exact.
 **Screens**
 - Title details page: "Trailer", "Logg inn" (when logged out), "Medvirkende" (cast; names contain non-breaking spaces), "Se også" (related titles). Do not press play.
 - Search: from Hjem press DPAD_LEFT once to the search tab (the page opens on focus), DPAD_DOWN to the on-screen keyboard (Norwegian layout, submit key "ferdig"), then input_text(clear_exist=false). Results ("Søkeresultat (N)") appear without ENTER. From the keyboard, the first DPAD_DOWN lands on a filter chip ("Serier", "Film"), the next on the first result tile.
+- input_text puts the WHOLE query into the search field at once. Results (or the empty state "Vi fant ingenting") appear immediately, without ENTER. Never type the query again key by key with the D-pad on the on-screen keyboard; read the results instead.
 - Looking for a SPECIFIC title (one named in the task): use Search, even if the task mentions a tab or row where it might be. Do not scroll the Serier or Film rows looking for it: that takes dozens of presses and the rows change daily.
 - When ANY title will do (for example "open a movie and check its details page"): do not search. Take one from the page you are on: Hjem, or the Film/Serier tab, DPAD_DOWN into the first row and open the focused tile.
 - Title page: focus lands on the play button (e.g. "Spill av S1E1" or "Se den nå"). NEVER press it. One DPAD_DOWN reaches the list button: "Legg i min liste" (not in the list) or "Lagt til" (in the list). ENTER toggles it at once; there is no confirmation.
@@ -28,6 +29,11 @@ The UI is Norwegian. Labels below are exact.
 - The Min liste rows are stale after a change: an added or removed title shows up only after the app is relaunched and the profile chosen again. Relaunch before you check the list.
 - Settings: profile tab, DPAD_DOWN, "Innstillinger" -> Konto, Om appen, Vilkår og personvern, Trenger du hjelp?, and "Logg ut" (bottom right).
 - Some labels exist twice: "Logg inn" is both the profile tab and the button on its page; "Logg ut" appears on two screens. Act on the one that has focus.
+
+**Player**
+- While a video loads, "Det oppstod en feil, vi prøver på nytt..." can show briefly; wait, playback usually starts by itself.
+- DPAD_UP shows the transport controls: title, timeline, and the subtitle and audio buttons (subtitles are "Av" by default). DPAD_DOWN instead opens a panel with the tabs "Info" and "Episoder"; it has no subtitle setting.
+- With the timeline focused, DPAD_RIGHT/LEFT skips. BACK first hides the controls; a second BACK leaves the player.
 
 **Never do**
 - Never press: "Send SMS", "Opprett", "Lagre", "Velg", "Kom i gang!", or any purchase or subscription button.

@@ -21,7 +21,8 @@ The UI is Norwegian. Labels below are exact.
 **Screens**
 - Title details page: "Trailer", "Logg inn" (when logged out), "Medvirkende" (cast; names contain non-breaking spaces), "Se også" (related titles). Do not press play.
 - Search: from Hjem press DPAD_LEFT once to the search tab (the page opens on focus), DPAD_DOWN to the on-screen keyboard (Norwegian layout, submit key "ferdig"), then input_text(clear_exist=false). Results ("Søkeresultat (N)") appear without ENTER. From the keyboard, the first DPAD_DOWN lands on a filter chip ("Serier", "Film"), the next on the first result tile.
-- To open a title you know by name, ALWAYS use Search. Do not scroll the Serier or Film rows looking for it: that takes dozens of presses and the rows change daily.
+- Looking for a SPECIFIC title (one named in the task): use Search, even if the task mentions a tab or row where it might be. Do not scroll the Serier or Film rows looking for it: that takes dozens of presses and the rows change daily.
+- When ANY title will do (for example "open a movie and check its details page"): do not search. Take one from the page you are on: Hjem, or the Film/Serier tab, DPAD_DOWN into the first row and open the focused tile.
 - Title page: focus lands on the play button (e.g. "Spill av S1E1" or "Se den nå"). NEVER press it. One DPAD_DOWN reaches the list button: "Legg i min liste" (not in the list) or "Lagt til" (in the list). ENTER toggles it at once; there is no confirmation.
 - Min liste lives on the user page (the profile tab, leftmost: from Hjem press DPAD_LEFT twice; the page opens on focus). DPAD_DOWN goes first to "Bytt bruker", then "Fortsett å se", then the Min liste rows: "Mine serier og programmer" (series) and "Mine filmer" (films).
 - The Min liste rows are stale after a change: an added or removed title shows up only after the app is relaunched and the profile chosen again. Relaunch before you check the list.

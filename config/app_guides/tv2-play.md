@@ -30,6 +30,8 @@ The UI is Norwegian. Labels below are exact.
 - Search's "Tidligere søk" (recent searches) lists the titles you OPENED from search results, as tiles with an "X" to remove them; it does not list the typed query text.
 - On the QA app, VOD plays a test-pattern video ("NTSC SQUARE 1920 x 1080 ...", about 30 min) instead of the real programme; that is expected, not an error.
 - The Min liste rows are stale after a change: an added or removed title shows up only after the app is relaunched and the profile chosen again. Relaunch before you check the list.
+- Profiles and family: the account is a family ("Familien QA") that can hold several profiles, including kids profiles. Having only one profile ("Test") on the chooser today does NOT mean kids profiles or the kids section don't exist; it only means none has been added yet.
+- Adding a family member: on the profile chooser (profile tab, "Bytt bruker"), press "Legg til" -> "Navn på familiemedlem" (type a first name in the Fornavn field, submit with "ferdig") -> "over 13?" -> answer "Nei" for a child -> "Tilpass innhold", where the age group is chosen (e.g. the toggle "Kun innhold for de minste? (0-6)"; read the other age options on screen) -> "Neste" -> "Velg din avatar". Pressing "Velg" there CREATES the profile. Only press it when the task explicitly says to create a profile.
 - Settings: profile tab, DPAD_DOWN, "Innstillinger" -> Konto, Om appen, Vilkår og personvern, Trenger du hjelp?, and "Logg ut" (bottom right).
 - Some labels exist twice: "Logg inn" is both the profile tab and the button on its page; "Logg ut" appears on two screens. Act on the one that has focus.
 

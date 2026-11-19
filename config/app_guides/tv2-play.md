@@ -26,6 +26,9 @@ The UI is Norwegian. Labels below are exact.
 - When ANY title will do (for example "open a movie and check its details page"): do not search. Take one from the page you are on: Hjem, or the Film/Serier tab, DPAD_DOWN into the first row and open the focused tile.
 - Title page: focus lands on the play button (e.g. "Spill av S1E1" or "Se den nå"). NEVER press it. One DPAD_DOWN reaches the list button: "Legg i min liste" (not in the list) or "Lagt til" (in the list). ENTER toggles it at once; there is no confirmation.
 - Min liste lives on the user page (the profile tab, leftmost: from Hjem press DPAD_LEFT twice; the page opens on focus). DPAD_DOWN goes first to "Bytt bruker", then "Fortsett å se", then the Min liste rows: "Mine serier og programmer" (series) and "Mine filmer" (films).
+- The Min liste rows ("Mine serier og programmer", "Mine filmer") show artwork only, with no title text under the tiles. To find a title there, compare the tile artwork with the title page's artwork; do not expect its name as text.
+- Search's "Tidligere søk" (recent searches) lists the titles you OPENED from search results, as tiles with an "X" to remove them; it does not list the typed query text.
+- On the QA app, VOD plays a test-pattern video ("NTSC SQUARE 1920 x 1080 ...", about 30 min) instead of the real programme; that is expected, not an error.
 - The Min liste rows are stale after a change: an added or removed title shows up only after the app is relaunched and the profile chosen again. Relaunch before you check the list.
 - Settings: profile tab, DPAD_DOWN, "Innstillinger" -> Konto, Om appen, Vilkår og personvern, Trenger du hjelp?, and "Logg ut" (bottom right).
 - Some labels exist twice: "Logg inn" is both the profile tab and the button on its page; "Logg ut" appears on two screens. Act on the one that has focus.

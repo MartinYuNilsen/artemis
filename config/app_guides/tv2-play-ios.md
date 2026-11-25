@@ -14,6 +14,9 @@ The UI is Norwegian. Labels below are exact. The app is used with touch: tap ele
 - A title page has a back chevron at the top left. Use it (or the BACK action) to return.
 
 **Screens**
+- Title pages are long: below the buttons come "Medvirkende" (cast), "Tilgjengelighet" (the availability period, e.g. "Tilgjengelig lenger enn ett år") and "Se også" (related titles). Swipe up to the bottom before saying something is missing.
+- Rental titles: a "Kan kjøpes eller leies" badge on the title page and "Leiefilm" / "Kjøpefilm" badges on tiles.
+- What is live changes during the day: the "Direkte" row shows "NÅ" only while something is on air; otherwise items show "Siste", "Snart" or a start time ("I dag 18:00").
 - Title page (logged out): title, metadata (e.g. "9+", genre, country, "2 sesonger / 45 episoder"), "Trailer", a "Logg inn" prompt instead of a play button, a season selector and episode rows. Each episode row has "Last ned" (download): never tap it.
 - Search: tap the "Søk" tab, tap the field "Søk etter innhold", type with input_text, then tap the keyboard's search key ("søk", bottom right). Results do NOT appear while typing; they appear only after the search key. Do not tap the clear button ("Fjern tekst", the x inside the field) unless the task says so; the "X" to the right of the field closes search.
 - Search results: filter chips such as "Serier • 2" and "Film • 1", and the heading "Søkeresultat (N)". The chip numbers add up to N.

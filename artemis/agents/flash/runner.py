@@ -153,6 +153,30 @@ class _TurnRecord:
         return None
 
 
+#: Screenshots this small have pixel positions inside 0-1000, which a model can mistake for normalized coordinates.
+_COORDINATE_NOTE_MAX_SIDE = 1000
+
+
+def _coordinate_note(img_bytes) -> str | None:
+    """A reminder that coordinates are 0-1000, for screenshots whose pixel space overlaps that range."""
+    try:
+        from io import BytesIO
+
+        from PIL import Image
+
+        with Image.open(BytesIO(img_bytes)) as image:
+            width, height = image.size
+    except Exception:
+        return None
+    if max(width, height) > _COORDINATE_NOTE_MAX_SIDE:
+        return None
+    return (
+        f"Coordinate note: this screenshot is {width}x{height} pixels. Every coordinate you give (target, "
+        f"click_sequence, swipe) is normalized 0-1000 on both axes, never pixels: x = pixel_x * 1000 / {width}, "
+        f"y = pixel_y * 1000 / {height}. Prefer the element index when the target is listed."
+    )
+
+
 class FlashRunner:
     """Reactive, ultra-fast agent execution loop supporting all VLM providers."""
 
@@ -396,6 +420,10 @@ class FlashRunner:
         ephemeral: list[int] = []
         # (text, ephemeral) in tail order.
         per_turn: list[tuple[str, bool]] = [(text, True) for text in (notices or [])]
+        if img_bytes:
+            note = _coordinate_note(img_bytes)
+            if note:
+                per_turn.insert(0, (note, True))
         if injected:
             # The wrapper is per-turn; the verbatim body right after it is a
             # regular block that stays until the turn is chunked.

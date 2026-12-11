@@ -235,6 +235,10 @@ class FlashRunner:
             from artemis.tools.video_tool import VIDEO_ANALYZER_TOOL
 
             tools.append(VIDEO_ANALYZER_TOOL)
+        # App knowledge (route, note_finding): only when a knowledge folder is configured.
+        from artemis.agents.app_knowledge import knowledge_tool_declarations
+
+        tools.extend(knowledge_tool_declarations())
         tools.append(REPORT_TASK_STATUS_TOOL)
         # With an actuator installed, drop declarations for device actions the
         # backend does not implement (and append its extension tools); without
@@ -322,7 +326,7 @@ class FlashRunner:
         available_tools = frozenset(t.name for t in tools_declaration)
         from artemis.agents.platform_guidance import device_action_guidance
 
-        return device_action_guidance(self.ctx) + Template(prompt_template).render(
+        return device_action_guidance(self.ctx, self.goal) + Template(prompt_template).render(
             goal=self.goal, available_tools=available_tools
         )
 

@@ -350,7 +350,7 @@ class FlashRunner:
         available_tools = frozenset(t.name for t in tools_declaration)
         from artemis.agents.platform_guidance import device_action_guidance
 
-        return device_action_guidance(self.ctx, self.goal) + Template(prompt_template).render(
+        return device_action_guidance(self.ctx, self.goal, knowledge_tools=True) + Template(prompt_template).render(
             goal=self.goal, available_tools=available_tools
         )
 

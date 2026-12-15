@@ -48,7 +48,7 @@ _TVOS_GUIDANCE = (
 )
 
 
-def device_action_guidance(ctx, goal: str | None = None) -> str:
+def device_action_guidance(ctx, goal: str | None = None, knowledge_tools: bool = False) -> str:
     """Platform constraints, then any app guide that applies to this target."""
     from artemis.agents.app_guidance import app_guidance
 
@@ -59,8 +59,9 @@ def device_action_guidance(ctx, goal: str | None = None) -> str:
     locked = getattr(getattr(ctx, "agent_config", None), "locked_app_package", None)
     return (
         _platform_guidance(ctx, platform)
-        + app_guidance(platform, locked if isinstance(locked, str) else None, goal)
-        + _knowledge_tools_guidance()
+        + app_guidance(platform, locked if isinstance(locked, str) else None, goal, lookup_tool=knowledge_tools)
+        # The route / note_finding instructions only where those tools are bound (Flash; not Pro's Operator).
+        + (_knowledge_tools_guidance() if knowledge_tools else "")
     )
 
 

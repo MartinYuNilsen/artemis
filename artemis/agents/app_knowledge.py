@@ -183,8 +183,10 @@ def note_finding_text(ctx: Any, elements: list[dict[str, Any]] | None, finding: 
         "session_id": str(getattr(engine, "current_session_id", "") or ""),
         "kind": kind if kind in {"fact", "trap", "route", "dialog", "bug"} else "fact",
         "finding": redact(finding)[:MAX_FINDING_CHARS],
-        "focus": redact(focused_label(elements or []) or "") or None,
-        "screen_texts": [redact(t) for t in screen_texts(elements or [])[:40]],
+        # No automatic screen text: on account and profile screens it holds account holders' names, which redact()
+        # does not remove. Curation reads the screen from the trace instead (review on #6).
+        "focus": None,
+        "screen_texts": [],
         "status": "new",
     }
     folder.mkdir(parents=True, exist_ok=True)

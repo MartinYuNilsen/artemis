@@ -202,7 +202,7 @@ def preload_pages(platform: str, locked_app: str | None, task: str) -> list[tupl
     return out
 
 
-def app_guidance(platform: str, locked_app: str | None = None, task: str | None = None) -> str:
+def app_guidance(platform: str, locked_app: str | None = None, task: str | None = None, lookup_tool: bool = False) -> str:
     """The guides that apply to this platform (and locked app, when there is one).
 
     On-demand mode (``ARTEMIS_GUIDE_MODE=ondemand``): only guides with ``load: always`` in their header go into the
@@ -212,7 +212,9 @@ def app_guidance(platform: str, locked_app: str | None = None, task: str | None 
     guides = applicable_guides(platform, locked_app)
     if not guides:
         return ""
-    if guide_mode() != "ondemand":
+    # On demand only where the agent can call guide(): Flash binds it, Pro's Operator does not (review on #6), and a
+    # table of contents without the tool would hide the guide.
+    if guide_mode() != "ondemand" or not lookup_tool:
         return ("App guide (facts about this app, verified on real runs; trust them over guessing):\n"
                 + "\n\n".join(body for _, _, body in guides) + "\n\n")
     core = [body for _, always, body in guides if always]
@@ -233,36 +235,35 @@ def app_guidance(platform: str, locked_app: str | None = None, task: str | None 
 
 
 def guide_text(platform: str, locked_app: str | None, topic: str) -> str:
-    """The sections of the on-demand guides that best match ``topic`` (by shared words), up to MAX_LOOKUP_CHARS.
-    Guides marked ``kind: page`` are a wiki: the best page is returned whole (and a second one only if nearly as good)."""
+    """The guide content that best matches ``topic`` (by shared words), up to MAX_LOOKUP_CHARS. Wiki pages
+    (``kind: page``) and the sections of ordinary on-demand guides are both candidates, so every topic the prompt's
+    contents advertises can be looked up: the best page comes whole (a second one only if nearly as good), sections
+    come in order of their score."""
+    want = _terms(topic)
     pages = guide_pages(platform, locked_app)
-    if pages:
-        want = _terms(topic)
-        def page_score(p: tuple[str, str, str]) -> float:
-            return _page_score(want, p)
-        ranked = sorted(pages, key=page_score, reverse=True)
-        best = page_score(ranked[0]) if want else 0
-        if best == 0:
-            return "No page matches. Pages: " + "; ".join(t for t, _, _ in pages)
-        out = [ranked[0][2]]
-        if len(ranked) > 1 and page_score(ranked[1]) >= 0.8 * best:
-            out.append(ranked[1][2])
-        return "\n\n".join(out)[:MAX_LOOKUP_CHARS]
-    words = {w.casefold() for w in _WORD.findall(topic) if len(w) > 2}
-    sections = [s for _, always, body in applicable_guides(platform, locked_app) if not always for s in guide_sections(body)]
-    if not sections:
-        return "No app guide sections are available."
-    def score(section: tuple[str, str]) -> float:
+    page_titles = {t for t, _, _ in pages}
+    sections = [s for path, always, body in applicable_guides(platform, locked_app) if not always
+                for s in guide_sections(body) if s[0] not in page_titles and _header_value(path.read_text(encoding="utf-8"), "kind") != "page"]
+
+    def section_score(section: tuple[str, str]) -> float:
         heading, body = section
-        h = {w.casefold() for w in _WORD.findall(heading)}
-        b = {w.casefold() for w in _WORD.findall(body)}
-        return 3 * len(words & h) + len(words & b)
-    ranked = sorted(sections, key=score, reverse=True)
-    if not words or score(ranked[0]) == 0:
-        return "No section matches. Topics: " + "; ".join(h for h, _ in sections)
+        return 3 * len(want & _terms(heading)) + len(want & _terms(body))
+
+    ranked_pages = sorted(pages, key=lambda p: _page_score(want, p), reverse=True)
+    best_page = _page_score(want, ranked_pages[0]) if ranked_pages and want else 0
+    ranked_sections = sorted(sections, key=section_score, reverse=True)
+    best_section = section_score(ranked_sections[0]) if ranked_sections and want else 0
+    if best_page == 0 and best_section == 0:
+        topics = [t for t, _, _ in pages] + [h for h, _ in sections]
+        return ("No page matches. Pages: " if pages else "No section matches. Topics: ") + "; ".join(topics)
+    if best_page >= best_section:
+        out = [ranked_pages[0][2]]
+        if len(ranked_pages) > 1 and _page_score(want, ranked_pages[1]) >= 0.8 * best_page:
+            out.append(ranked_pages[1][2])
+        return "\n\n".join(out)[:MAX_LOOKUP_CHARS]
     out, used = [], 0
-    for heading, body in ranked:
-        if score((heading, body)) == 0 or used >= MAX_LOOKUP_CHARS:
+    for heading, body in ranked_sections:
+        if section_score((heading, body)) == 0 or used >= MAX_LOOKUP_CHARS:
             break
         chunk = f"## {heading}\n{body}"
         out.append(chunk[: MAX_LOOKUP_CHARS - used])

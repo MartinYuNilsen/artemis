@@ -75,14 +75,15 @@ def test_route_text_starts_from_the_focused_element(knowledge):
     assert "already on" in ak.route_text(_ctx(), ELEMENTS, "Hjem")
 
 
-def test_note_finding_appends_to_the_inbox_with_the_screen(knowledge):
+def test_note_finding_appends_to_the_inbox_without_screen_text(knowledge):
     reply = ak.note_finding_text(_ctx(), ELEMENTS, "In Konto, Foreldrekontroll asks for a four digit PIN.", "dialog")
     assert reply.startswith("Noted")
     record = json.loads((knowledge / "inbox" / "tvos.jsonl").read_text().splitlines()[0])
     assert record["session_id"] == "sess-1"
     assert record["kind"] == "dialog"
-    assert record["focus"] == "Hjem"
-    assert record["screen_texts"] == ["Hjem", "Sport"]
+    # No automatic screen text or focus: on account screens it can hold account holders' names (review on #6).
+    assert record["focus"] is None
+    assert record["screen_texts"] == []
     assert record["status"] == "new"
     assert "needs a sentence" in ak.note_finding_text(_ctx(), ELEMENTS, "PIN")
 

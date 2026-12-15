@@ -324,6 +324,12 @@ def export_session(
         )
         before = _screen(con, step["pre_image_name"])
         after = _screen(con, after_name)
+        # A post-action image saved without a UI tree: the next observation's screen is the same moment with evidence.
+        if not after and index + 1 < len(step_rows):
+            next_name = step_rows[index + 1]["pre_image_name"]
+            next_screen = _screen(con, next_name)
+            if next_screen:
+                after_name, after = next_name, next_screen
         result = _loads(step["last_execution_result"]) or {}
         steps.append(
             {

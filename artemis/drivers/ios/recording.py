@@ -55,6 +55,7 @@ SEGMENT_PROBE_TIMEOUT_SECONDS = 30.0
 # Finalization re-encodes the whole capture, so the budget scales with the
 # segment's wall span: encode on a loaded host can run slower than realtime.
 FFMPEG_TIMEOUT_SECONDS = 180.0
+KEEP_RAW_ENV = "ARTEMIS_KEEP_RAW_RECORDING"  # "1": keep the raw .mov next to its MP4 (default: removed)
 FFMPEG_TIMEOUT_PER_SPAN_SECOND = 2.0
 WATCHDOG_INTERVAL_SECONDS = 0.5
 MAX_CONSECUTIVE_FAILURES = 3
@@ -474,6 +475,12 @@ class IosScreenRecorder:
             )
         if ok:
             record["conversion_done"] = True
+            # The raw capture is 4K at ~55 Mbit/s (about 14x the MP4): once the MP4 is valid it is only kept on request.
+            if os.environ.get(KEEP_RAW_ENV, "").strip().casefold() not in ("1", "true", "yes"):
+                try:
+                    source.unlink()
+                except OSError as exc:
+                    logger.warning(f"Could not remove raw recording {source}: {exc}")
         else:
             record["conversion_error"] = "finalization produced no valid MP4"
             session.errors.append(

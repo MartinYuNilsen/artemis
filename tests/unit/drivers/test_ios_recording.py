@@ -900,3 +900,33 @@ async def test_finalize_cancellation_reaps_child_and_drops_part(tmp_path, monkey
     assert len(reaped) == 1
     assert not output.exists()
     assert not (tmp_path / "segment_0000.part.mp4").exists()
+
+
+async def _convert_one(monkeypatch, tmp_path, ok: bool):
+    from types import SimpleNamespace
+
+    raw = tmp_path / "recording.mov"
+    raw.write_bytes(b"raw")
+    monkeypatch.setattr(rec, "finalize_mov_to_mp4", AsyncMock(return_value=ok))
+    recorder = IosScreenRecorder(UDID)
+    record = {"path": str(raw), "output_path": str(tmp_path / "recording.mp4"), "start": 0.0, "end": 1.0,
+              "width": 1920, "height": 1080}
+    await recorder._convert_record(SimpleNamespace(errors=[]), record)
+    return raw, record
+
+
+@pytest.mark.asyncio
+async def test_raw_capture_is_removed_after_a_valid_mp4(monkeypatch, tmp_path):
+    monkeypatch.delenv("ARTEMIS_KEEP_RAW_RECORDING", raising=False)
+    raw, record = await _convert_one(monkeypatch, tmp_path, ok=True)
+    assert record["conversion_done"] and not raw.exists()
+
+
+@pytest.mark.asyncio
+async def test_raw_capture_is_kept_on_request_or_when_conversion_fails(monkeypatch, tmp_path):
+    monkeypatch.setenv("ARTEMIS_KEEP_RAW_RECORDING", "1")
+    raw, _ = await _convert_one(monkeypatch, tmp_path, ok=True)
+    assert raw.exists()
+    monkeypatch.delenv("ARTEMIS_KEEP_RAW_RECORDING")
+    raw, record = await _convert_one(monkeypatch, tmp_path, ok=False)
+    assert raw.exists() and "conversion_error" in record

@@ -49,6 +49,7 @@ from artemis.agents.validator.tool_declarations import (
     ToolExecutionResult,
     normalize_coordinate_target,
 )
+from artemis.agents.app_knowledge import KNOWLEDGE_TOOL_NAMES, note_finding_text, route_text
 from artemis.tools.history import HISTORY_TOOL_NAMES, history_tool_by_name
 from artemis.tools.tool_wrapper import split_multimodal_result
 from artemis.utils.coordinates import (
@@ -71,7 +72,7 @@ __all__ = ["McpActionExecutor"]
 
 #: Non-device tools executed agent-side (never behind the action server).
 AGENT_TOOL_NAMES: frozenset[str] = (
-    frozenset({"read_note", "list_notes", "ask_explorer", "video_analyzer"}) | HISTORY_TOOL_NAMES
+    frozenset({"read_note", "list_notes", "ask_explorer", "video_analyzer"}) | HISTORY_TOOL_NAMES | KNOWLEDGE_TOOL_NAMES
 )
 
 #: Actions whose ``target`` is a single point: an element index or an [x, y] pair.
@@ -649,6 +650,18 @@ class McpActionExecutor:
                 )
             elif raw_name in HISTORY_TOOL_NAMES:
                 text, blocks = await self._history_tool(raw_name, args)
+            elif raw_name == "route":
+                text = route_text(
+                    self.ctx, getattr(state, "indexed_elements", None), str(args.get("target") or ""), args.get("start")
+                )
+            elif raw_name == "guide":
+                from artemis.agents.platform_guidance import guide_lookup_text
+
+                text = guide_lookup_text(self.ctx, str(args.get("topic") or ""))
+            elif raw_name == "note_finding":
+                text = note_finding_text(
+                    self.ctx, getattr(state, "indexed_elements", None), str(args.get("finding") or ""), str(args.get("kind") or "fact")
+                )
             else:
                 text, ok = await self._ask_explorer(
                     # ``task_description`` is the pre-contract argument name

@@ -470,6 +470,9 @@ def format_minimal_list_with_elements(
                 "is_ocr": False,
                 **_native_interaction_metadata(node, width, height),
             }
+            # tvOS / Android TV report the focused element: route() starts from it (it was dropped here, review on #6).
+            if str(node.get("focused")).lower() == "true":
+                element["focused"] = "true"
             if not text.strip():
                 element["is_hint"] = True
             if error:

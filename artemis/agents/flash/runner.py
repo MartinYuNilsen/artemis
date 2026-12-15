@@ -119,6 +119,13 @@ MAX_IDENTICAL_THOUGHT_TURNS = 3
 #: guard, so a plain streak cap is the backstop — healthy runs interleave
 #: occasional thinking turns with actions, never this many in a row.
 MAX_SILENT_TURN_STREAK = 8
+# A reply with no text, no thinking and no tool call is a provider glitch, not the model stalling in thought.
+# It is retried at once, without advancing the turn, before the stall guards above ever see it.
+MAX_EMPTY_REPLY_RETRIES = 2
+_EMPTY_REPLY_NUDGE = (
+    "Your previous reply was empty. Reply now by calling exactly one tool"
+    " (an action tool or 'report_task_status')."
+)
 
 _FINAL_TURN_WARNING = "[WARNING] This is your final turn; only 'report_task_status' is available."
 
@@ -252,6 +259,10 @@ class FlashRunner:
             from artemis.tools.video_tool import VIDEO_ANALYZER_TOOL
 
             tools.append(VIDEO_ANALYZER_TOOL)
+        # App knowledge (route, note_finding): only when a knowledge folder is configured.
+        from artemis.agents.app_knowledge import knowledge_tool_declarations
+
+        tools.extend(knowledge_tool_declarations())
         tools.append(REPORT_TASK_STATUS_TOOL)
         # With an actuator installed, drop declarations for device actions the
         # backend does not implement (and append its extension tools); without
@@ -339,7 +350,7 @@ class FlashRunner:
         available_tools = frozenset(t.name for t in tools_declaration)
         from artemis.agents.platform_guidance import device_action_guidance
 
-        return device_action_guidance(self.ctx) + Template(prompt_template).render(
+        return device_action_guidance(self.ctx, self.goal, knowledge_tools=True) + Template(prompt_template).render(
             goal=self.goal, available_tools=available_tools
         )
 
@@ -928,6 +939,38 @@ class FlashRunner:
             )
         return pre_screenshot_bytes, xml_list, action_sequence
 
+    @staticmethod
+    def _is_refusal(response) -> bool:
+        """The provider declined to answer (Anthropic ``stop_reason='refusal'``): nothing a retry can change."""
+        meta = getattr(response, "response_metadata", None) or {}
+        return meta.get("stop_reason") == "refusal"
+
+    def _is_empty_reply(self, response) -> bool:
+        """No text, no thinking and no tool call: nothing the loop could act on or reason from."""
+        raw_text = self._extract_response_text(response)
+        if raw_text.strip() or self._extract_response_thinking(response).strip():
+            return False
+        return not self._resolve_tool_calls(response, raw_text)
+
+    async def _recover_empty_reply(self, response, llm, current_tools: list, messages: list[BaseMessage]):
+        """Retry an empty model reply before it counts as a stalled turn.
+
+        The first retry repeats the request unchanged; the second adds a one-off nudge to a copy of the
+        messages, so nothing extra is stored in the history. Returns the first usable reply, or the last
+        (still empty) one so the normal stall guards can take over.
+        """
+        for attempt in range(1, MAX_EMPTY_REPLY_RETRIES + 1):
+            if response is None or self._is_refusal(response) or not self._is_empty_reply(response):
+                break  # a refusal is reported as such by the loop, not re-asked
+            meta = getattr(response, "response_metadata", None) or {}
+            logger.warning(
+                f"FlashRunner got an empty model reply (stop_reason={meta.get('stop_reason')!r},"
+                f" usage={getattr(response, 'usage_metadata', None)}); retrying ({attempt}/{MAX_EMPTY_REPLY_RETRIES})."
+            )
+            retry_messages = messages if attempt == 1 else [*messages, HumanMessage(content=_EMPTY_REPLY_NUDGE)]
+            response = await self._invoke_model(llm, current_tools, retry_messages)
+        return response
+
     async def _invoke_model(self, llm, current_tools: list, messages: list[BaseMessage]):
         """Binds the active tools and invokes the model through the LLM gateway."""
         # Bind active tools
@@ -1146,8 +1189,22 @@ class FlashRunner:
             current_tools = report_only_tools if is_final else tools_declaration
 
             response = await self._invoke_model(llm, current_tools, messages)
+            response = await self._recover_empty_reply(response, llm, current_tools, messages)
 
             if response is None:
+                break
+
+            if self._is_refusal(response):
+                final_report = {
+                    "status": "failed",
+                    "explanation": (
+                        "The model refused to continue (stop_reason='refusal') after "
+                        f"{turns} turn(s). This is the provider's safety layer declining the request, not a "
+                        "glitch: re-asking returns the same empty reply. Look at what the task text or the "
+                        "current screen contains, or try another model."
+                    ),
+                }
+                logger.warning(final_report["explanation"])
                 break
 
             messages.append(response)

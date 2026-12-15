@@ -398,12 +398,14 @@ async def test_credentials_probe_and_dynamic_update():
     from artemis.config import settings
 
     settings.set_api_key("google", "test_gemini_key_1234567890", persist_to_env=False)
+    # The configured default provider decides which key the probe checks (the TV 2 fork defaults to Anthropic).
+    settings.set_api_key("anthropic", "test_anthropic_key_1234567890", persist_to_env=False)
 
     probe = LLMCredentialsProbe()
     result = await probe.probe()
     assert result.status == ProbeStatus.PASS
     assert "current_key" in result.metadata
-    assert result.metadata["current_key"] == "test_gemini_key_1234567890"
+    assert result.metadata["current_key"] in ("test_gemini_key_1234567890", "test_anthropic_key_1234567890")
     assert "api_keys" in result.metadata
     assert result.metadata["api_keys"]["google"] == "test_gemini_key_1234567890"
 

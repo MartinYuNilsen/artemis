@@ -25,7 +25,7 @@ def test_get_active_model_info_pro_architecture():
     info = ModelService.get_active_model_info("pro")
     assert info["name"] == "Pro"
     assert info["architecture"] == "ARTEMIS Pro"
-    # The configured provider, not a fixed one: the TV 2 fork defaults every node to Anthropic (config/artemis.jsonc).
+    # The configured provider, not a fixed one: this fork defaults every node to Anthropic (config/artemis.jsonc).
     assert info["provider"] == ModelService._get_llm_provider_and_model()[0]
     assert "id" in info
 
@@ -35,7 +35,7 @@ def test_get_active_model_info_flash_architecture():
     info = ModelService.get_active_model_info("flash")
     assert info["name"] == "Flash"
     assert info["architecture"] == "ARTEMIS Flash"
-    # The configured provider, not a fixed one: the TV 2 fork defaults every node to Anthropic (config/artemis.jsonc).
+    # The configured provider, not a fixed one: this fork defaults every node to Anthropic (config/artemis.jsonc).
     assert info["provider"] == ModelService._get_llm_provider_and_model()[0]
 
 

@@ -46,9 +46,9 @@ def test_only_guides_for_the_platform_apply(guides):
 
 
 def test_a_locked_app_must_be_one_the_guide_names(guides):
-    (guides / "a.md").write_text("<!-- platforms: tvos; apps: no.tv2.sumo.qa -->\nQA FACTS", encoding="utf-8")
+    (guides / "a.md").write_text("<!-- platforms: tvos; apps: com.example.app.qa -->\nQA FACTS", encoding="utf-8")
 
-    assert "QA FACTS" in app_guidance("tvos", "no.tv2.sumo.qa")
+    assert "QA FACTS" in app_guidance("tvos", "com.example.app.qa")
     assert app_guidance("tvos", "some.other.app") == ""
     assert "QA FACTS" in app_guidance("tvos", None)  # no lock: the platform match is enough
 

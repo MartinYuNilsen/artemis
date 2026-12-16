@@ -398,7 +398,7 @@ async def test_credentials_probe_and_dynamic_update():
     from artemis.config import settings
 
     settings.set_api_key("google", "test_gemini_key_1234567890", persist_to_env=False)
-    # The configured default provider decides which key the probe checks (the TV 2 fork defaults to Anthropic).
+    # The configured default provider decides which key the probe checks (this fork defaults to Anthropic).
     settings.set_api_key("anthropic", "test_anthropic_key_1234567890", persist_to_env=False)
 
     probe = LLMCredentialsProbe()

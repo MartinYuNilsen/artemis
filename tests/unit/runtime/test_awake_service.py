@@ -1,5 +1,7 @@
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 from artemis.runtime.awake_service import (
     AWAKE_STRATEGY_HEARTBEAT,
     AWAKE_STRATEGY_USB,
@@ -7,6 +9,10 @@ from artemis.runtime.awake_service import (
     _configure_usb_stay_awake,
     _discover_connected_device_ids,
 )
+
+
+# These tests mock adb's subprocess calls; the command builder still needs an adb path.
+pytestmark = pytest.mark.usefixtures("fake_adb")
 
 
 def completed(stdout="", returncode=0, stderr=""):

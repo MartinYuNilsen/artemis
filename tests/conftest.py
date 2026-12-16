@@ -32,6 +32,19 @@ def mock_driver():
     return MockDeviceDriver(device_id="fixture-mock-device", width=1080, height=2400)
 
 
+@pytest.fixture
+def fake_adb(monkeypatch):
+    """Pretend Android Platform Tools are installed, for tests that mock adb's subprocess calls.
+
+    Without it those tests depend on the machine: where adb is missing (an iOS-only Mac), the command
+    builder raises before the mocked subprocess is ever called.
+    """
+    from artemis.toolchain import toolchain
+
+    real = toolchain.resolve
+    monkeypatch.setattr(toolchain, "resolve", lambda name, *a, **kw: "adb" if name == "adb" else real(name, *a, **kw))
+
+
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Attach test-layer markers according to the owning test directory."""
     for item in items:

@@ -265,13 +265,15 @@ async def test_ios_key_failure_is_not_reported_as_success(native_driver):
 
 
 @pytest.mark.asyncio
-async def test_ios_clear_refusal_happens_before_focus_mutation(native_driver):
+async def test_ios_clear_request_types_without_claiming_a_clear(native_driver):
+    """iOS has no verified whole-field clear: focus the target, type, and say no clear happened."""
     result = await IosActuator(ios_context(native_driver)).input_text(
         "hello", target=(500, 500), clear_exist=True
     )
-    assert result.code == ActionCode.UNSUPPORTED
-    native_driver.tap.assert_not_awaited()
-    native_driver.input_text.assert_not_awaited()
+    assert result.ok is True
+    assert "text was inserted without clearing" in result.message
+    native_driver.tap.assert_awaited()
+    native_driver.input_text.assert_awaited_once_with("hello", clear_existing=False)
 
 
 @pytest.mark.asyncio
